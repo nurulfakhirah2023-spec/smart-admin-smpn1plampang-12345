@@ -83,4 +83,149 @@
 <!-- REKAP PER SISWA -->
 <div class="bg-white rounded-2xl shadow p-4 mt-3">
 <h3 class="font-black">📊 Rekap Kehadiran Per Siswa - <span id="rekapJudul">Semua Periode</span></h3>
-<p class="text-xs text-gray-500">Persentase
+<p class="text-xs text-gray-500">Persentase dihitung dari total hari yang sudah dicatat. Bukan data fiktif.</p>
+<div class="overflow-x-auto mt-2"><table class="w-full text-sm min-w-[700px]"><thead><tr class="bg-blue-800 text-white"><th class="p-2">NO</th><th class="p-2 text-left">NAMA</th><th class="p-2">HADIR</th><th class="p-2">SAKIT</th><th class="p-2">IZIN</th><th class="p-2">TANPA KET</th><th class="p-2">TERLAMBAT</th><th class="p-2">PELANGGARAN</th><th class="p-2">% HADIR</th><th class="p-2">STATUS</th></tr></thead><tbody id="tbodyRekap"></tbody></table></div>
+<div id="laporanBermasalahBox" class="hidden mt-3 bg-red-50 border-2 border-red-200 rounded-xl p-3"><h4 class="font-bold text-red-700">⚠️ Siswa Dengan Ketidakhadiran ≥3x (Perlu Pembinaan)</h4><div id="isiBermasalah" class="text-sm mt-1"></div></div>
+</div>
+</div>
+
+<!-- ============ TAB 2 : REKAP CAPAIAN ============ -->
+<div id="tabCapaian" class="hidden">
+<div class="bg-white rounded-2xl shadow p-4 mb-3 no-print">
+<h3 class="font-black text-lg">📊 Rekap Capaian & Evaluasi Pembelajaran</h3>
+<p class="text-xs text-gray-500">Isi CP → TP → Materi → Target → Realisasi. Status & Grafik terhitung dari data yang kamu isi, bukan fiktif.</p>
+<div class="grid md:grid-cols-3 gap-2 mt-3">
+<select id="capKelas" class="border-2 rounded-xl p-2.5 font-bold"></select>
+<select id="capMapel" class="border-2 rounded-xl p-2.5 font-bold"><option>Matematika</option><option>IPA / Ilmu Pengetahuan Alam</option><option>IPS</option><option>Bahasa Indonesia</option><option>Bahasa Inggris</option><option>PAI</option><option>PPKn</option><option>Informatika</option><option>SBdP</option><option>PJOK</option></select>
+<select id="capTriwulan" onchange="renderCapaian()" class="border-2 rounded-xl p-2.5 font-bold"><option>Triwulan 1</option><option>Triwulan 2</option><option>Triwulan 3</option><option>Triwulan 4</option></select>
+</div>
+<div class="grid md:grid-cols-2 gap-2 mt-2">
+<input id="capCP" placeholder="Capaian Pembelajaran (CP) - Contoh: Peserta didik dapat..." class="border-2 rounded-xl p-2.5">
+<input id="capTP" placeholder="Tujuan Pembelajaran (TP)" class="border-2 rounded-xl p-2.5">
+<input id="capMateri" placeholder="Materi / Topik Pembelajaran" class="border-2 rounded-xl p-2.5">
+<input id="capTarget" placeholder="Target - Contoh: 30 siswa mencapai TP" class="border-2 rounded-xl p-2.5">
+<input id="capRealisasi" placeholder="Realisasi - Contoh: 25 siswa sudah mencapai" class="border-2 rounded-xl p-2.5">
+<input id="capSudah" placeholder="Siswa Sudah Mencapai - Contoh: Andi, Siti (25 siswa)" class="border-2 rounded-xl p-2.5">
+<input id="capBelum" placeholder="Siswa Belum Mencapai - Contoh: Budi, Rina (5 siswa)" class="border-2 rounded-xl p-2.5">
+<select id="capStatus" class="border-2 rounded-xl p-2.5 font-bold"><option>Tercapai</option><option>Sebagian Tercapai</option><option>Belum Tercapai</option></select>
+<input id="capKendala" placeholder="Kendala Selama Pembelajaran" class="border-2 rounded-xl p-2.5">
+<input id="capTindak" placeholder="Rencana Tindak Lanjut - Contoh: Remedial, Pengulangan Materi" class="border-2 rounded-xl p-2.5 md:col-span-2">
+</div>
+<div class="flex gap-2 mt-3 flex-wrap"><button onclick="tambahCapaian()" class="bg-blue-700 text-white px-5 py-2.5 rounded-xl font-extrabold flex-1">+ Tambah Capaian</button><button onclick="exportExcelCapaian()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm">📊 Export Excel</button><button onclick="window.print()" class="bg-slate-800 text-white px-4 py-2.5 rounded-xl font-bold text-sm">🖨️ Cetak / PDF</button></div>
+</div>
+
+<!-- GRAFIK -->
+<div class="bg-white rounded-2xl shadow p-4 mb-3">
+<h4 class="font-black">📈 Grafik Persentase Ketercapaian - <span id="grafikJudul">Triwulan 1</span></h4>
+<div class="flex gap-4 mt-3 items-end h-32" id="grafikBar"></div>
+<div class="flex justify-between text-xs mt-1"><span id="gTercapai">Tercapai: 0</span><span id="gSebagian">Sebagian: 0</span><span id="gBelum">Belum: 0</span><span id="gTotal" class="font-bold">Total TP: 0 | Rata-rata Tercapai: 0%</span></div>
+<div class="mt-3"><div class="flex justify-between text-xs font-bold"><span>Persentase Tercapai Keseluruhan</span><span id="gPersen">0%</span></div><div class="w-full bg-gray-200 rounded-full h-4 mt-1"><div id="gBarPersen" class="bg-green-600 h-4 rounded-full" style="width:0%"></div></div><p class="text-xs text-gray-500 mt-1">Dihitung dari data yang kamu input: (Jumlah TP Tercapai / Total TP) x 100%. Jika belum isi data, grafik 0%.</p></div>
+</div>
+
+<div class="bg-white rounded-2xl shadow overflow-x-auto"><table class="w-full text-sm min-w-[1000px]"><thead><tr class="bg-indigo-800 text-white text-left"><th class="p-2">NO</th><th class="p-2">CP</th><th class="p-2">TP</th><th class="p-2">MATERI</th><th class="p-2">TARGET</th><th class="p-2">REALISASI</th><th class="p-2">SUDAH / BELUM</th><th class="p-2">STATUS</th><th class="p-2">KENDALA</th><th class="p-2">TINDAK LANJUT</th><th class="p-2 no-print">AKSI</th></tr></thead><tbody id="tbodyCapaian"></tbody></table></div>
+</div>
+
+<div class="text-center mt-5 pb-3 no-print"><div class="bg-gradient-to-r from-blue-800 to-indigo-700 text-white rounded-2xl p-4 shadow-lg"><p class="font-black">SMART ADMINISTRATION</p><p class="text-sm">Pengembang: <b class="underline">Ardin Yusuf</b> | Selengen, West Nusa Tenggara</p><p class="text-[11px] opacity-70">© 2026 Ardin Yusuf • Kehadiran + Pembinaan + Rekap Capaian Pembelajaran</p></div></div>
+</div>
+
+<!-- MODAL PENGATURAN -->
+<div id="modalSet" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-[100]"><div class="bg-white w-full max-w-2xl rounded-3xl p-5 max-h-[92vh] overflow-y-auto"><h3 class="font-black text-xl">⚙️ Pengaturan - Semua Bisa Dikustom</h3><div class="grid md:grid-cols-2 gap-2 mt-4">
+<input id="sNama" placeholder="Nama Sekolah" class="border-2 rounded-xl p-2.5"><input id="sAlamat" placeholder="Alamat Sekolah" class="border-2 rounded-xl p-2.5">
+<input id="sNpsn" placeholder="NPSN" class="border-2 rounded-xl p-2.5"><input id="sTelp" placeholder="Telp" class="border-2 rounded-xl p-2.5">
+<input id="sBK" placeholder="Nama Guru BK" class="border-2 rounded-xl p-2.5"><input id="sWali" placeholder="Nama Wali Kelas / Guru" class="border-2 rounded-xl p-2.5">
+<input id="sKep" placeholder="Nama Kepala Sekolah" class="border-2 rounded-xl p-2.5"><input id="sJenjang" placeholder="Jenjang - Contoh: SMP / SMA / SD" class="border-2 rounded-xl p-2.5">
+<select id="sSemester" class="border-2 rounded-xl p-2.5"><option>SEMESTER GANJIL</option><option>SEMESTER GENAP</option></select><input id="sTahun" placeholder="Tahun Ajaran - 2025/2026" class="border-2 rounded-xl p-2.5">
+<select id="sTri" class="border-2 rounded-xl p-2.5"><option>Triwulan 1</option><option>Triwulan 2</option><option>Triwulan 3</option><option>Triwulan 4</option></select><input id="sKelasBaru" placeholder="Nama Kelas Baru - Contoh: Kelas 7A" class="border-2 rounded-xl p-2.5">
+</div>
+<div class="mt-3"><label class="text-xs font-bold">KATEGORI PELANGGARAN (Pisahkan dengan koma)</label><textarea id="sKategori" rows="2" class="w-full border-2 rounded-xl p-2.5 mt-1"></textarea></div>
+<div class="mt-3"><label class="text-xs font-bold">LOGO SEKOLAH</label><input type="file" accept="image/*" onchange="uploadLogo(event)" class="w-full border-2 rounded-xl p-2 mt-1"></div>
+<div class="flex gap-2 mt-4"><button onclick="simpanSetting()" class="flex-1 bg-blue-700 text-white py-3 rounded-xl font-extrabold">✅ Simpan Pengaturan</button><button onclick="closeSetting()" class="bg-gray-100 px-5 py-3 rounded-xl font-bold">Tutup</button></div></div></div>
+
+<script>
+const SESSION_FLAG_KEY = 'smart_admin_logged_out_v1';
+function setSessionLocked(locked){
+  const el = document.getElementById('sessionLockModal');
+  if(!el) return;
+  el.classList.toggle('hidden', !locked);
+  el.classList.toggle('flex', locked);
+}
+function logoutSession(){
+  sessionStorage.setItem(SESSION_FLAG_KEY, '1');
+  setSessionLocked(true);
+}
+function loginSession(){
+  sessionStorage.removeItem(SESSION_FLAG_KEY);
+  setSessionLocked(false);
+}
+
+let db = JSON.parse(localStorage.getItem('smart_admin_v1')||'{"setting":{"nama":"SMP NEGERI 1 SELENGEN","alamat":"Jl. Pendidikan No.1, Selengen","npsn":"12345678","telp":"0878-xxxx-xxxx","bk":"Ardin Yusuf","wali":"Ardin Yusuf","kep":"Dr. H. Ahmad, M.Pd","jenjang":"SMP","semester":"SEMESTER GANJIL","tahun":"TAHUN AJARAN 2025/2026","tri":"Triwulan 1","kategori":"Terlambat, Tidak Memakai Seragam, Rambut Panjang, Membolos, Berkelahi, Merokok, Tidak Mengerjakan Tugas, Gaduh di Kelas"},"kelas":{"Kelas 7A":[{"nis":"001","nama":"Ahmad Rizki","jk":"Laki-laki"}],"Kelas 7B":[],"Kelas 8A":[]},"absensi":{},"pelanggaran":[],"pembinaan":[],"capaian":[]}');
+let kelasAktif = Object.keys(db.kelas)[0] || "Kelas 7A";
+document.getElementById('tglHadir').value = new Date().toISOString().slice(0,10);
+function save(){ localStorage.setItem('smart_admin_v1', JSON.stringify(db)); }
+function showTab(t){ document.getElementById('tabHadir').classList.toggle('hidden', t!='hadir'); document.getElementById('tabCapaian').classList.toggle('hidden', t!='capaian'); document.getElementById('bHadir').classList.toggle('tab-active', t=='hadir'); document.getElementById('bCapaian').classList.toggle('tab-active', t=='capaian'); }
+function getKategori(){ return db.setting.kategori.split(',').map(s=>s.trim()).filter(Boolean); }
+function openSetting(){ document.getElementById('modalSet').classList.remove('hidden'); document.getElementById('modalSet').classList.add('flex'); let s=db.setting; document.getElementById('sNama').value=s.nama; document.getElementById('sAlamat').value=s.alamat; document.getElementById('sNpsn').value=s.npsn; document.getElementById('sTelp').value=s.telp; document.getElementById('sBK').value=s.bk; document.getElementById('sWali').value=s.wali; document.getElementById('sKep').value=s.kep; document.getElementById('sJenjang').value=s.jenjang; document.getElementById('sSemester').value=s.semester; document.getElementById('sTahun').value=s.tahun; document.getElementById('sTri').value=s.tri; document.getElementById('sKategori').value=s.kategori; }
+function closeSetting(){ document.getElementById('modalSet').classList.add('hidden'); document.getElementById('modalSet').classList.remove('flex'); }
+function simpanSetting(){ let s=db.setting; s.nama=document.getElementById('sNama').value||s.nama; s.alamat=document.getElementById('sAlamat').value; s.npsn=document.getElementById('sNpsn').value; s.telp=document.getElementById('sTelp').value; s.bk=document.getElementById('sBK').value; s.wali=document.getElementById('sWali').value; s.kep=document.getElementById('sKep').value; s.jenjang=document.getElementById('sJenjang').value; s.semester=document.getElementById('sSemester').value; s.tahun=document.getElementById('sTahun').value; s.tri=document.getElementById('sTri').value; s.kategori=document.getElementById('sKategori').value; let kb=document.getElementById('sKelasBaru').value.trim(); if(kb && !db.kelas[kb]){ db.kelas[kb]=[]; kelasAktif=kb; } closeSetting(); renderAll(); alert('Pengaturan tersimpan!'); }
+function uploadLogo(e){ let r=new FileReader(); r.onload=function(ev){ document.getElementById('logoPrev').src=ev.target.result; document.getElementById('logoPrev').classList.remove('hidden'); localStorage.setItem('smart_admin_logo', ev.target.result); }; r.readAsDataURL(e.target.files[0]); }
+let savedLogo=localStorage.getItem('smart_admin_logo'); if(savedLogo){ document.getElementById('logoPrev').src=savedLogo; document.getElementById('logoPrev').classList.remove('hidden'); }
+function tambahKelas(){ let k=prompt('Nama Kelas Baru (Contoh: Kelas 7A):'); if(k){ if(!db.kelas[k]) db.kelas[k]=[]; kelasAktif=k; renderAll(); } }
+function tambahSiswa(){ let n=document.getElementById('namaBaru').value.trim(); if(!n) return alert('Isi nama siswa!'); db.kelas[kelasAktif].push({nis:document.getElementById('nisBaru').value||('0'+(db.kelas[kelasAktif].length+1)), nama:n, jk:document.getElementById('jkBaru').value}); document.getElementById('namaBaru').value=''; document.getElementById('nisBaru').value=''; renderAll(); }
+function hapusSiswa(idx){ if(confirm('Hapus siswa ini? Data kehadirannya ikut terhapus.')){ db.kelas[kelasAktif].splice(idx,1); renderAll(); } }
+function keyAbsensi(){ return kelasAktif + '|' + document.getElementById('tglHadir').value; }
+function getAbsensiHari(){ let k=keyAbsensi(); if(!db.absensi[k]){ db.absensi[k]={}; db.kelas[kelasAktif].forEach((s,i)=>{ db.absensi[k][i]={status:'Hadir', jam:'07.00', terlambat:'', pelanggaran:'', pembinaan:''}; }); } return db.absensi[k]; }
+function setSemuaHadir(){ let a=getAbsensiHari(); Object.keys(a).forEach(k=>a[k].status='Hadir'); save(); renderHadir(); }
+function ubahAbsensi(idx, field, val){ let a=getAbsensiHari(); a[idx][field]=val; save(); renderHadir(); }
+function hitungRekap(){
+  let list=db.kelas[kelasAktif]||[]; let per=document.getElementById('filterPeriode').value; let tgl=document.getElementById('tglHadir').value; let d=new Date(tgl);
+  let keys=Object.keys(db.absensi).filter(k=>k.startsWith(kelasAktif+'|'));
+  if(per=='mingguan'){ keys=keys.filter(k=>{ let dd=new Date(k.split('|')[1]); let diff=(d-dd)/(1000*60*60*24); return diff>=0 && diff<7; }); }
+  if(per=='bulanan'){ keys=keys.filter(k=>{ let dd=new Date(k.split('|')[1]); return dd.getMonth()==d.getMonth() && dd.getFullYear()==d.getFullYear(); }); }
+  if(per=='triwulan'){ let tri=db.setting.tri; let bln=d.getMonth(); let range = tri=='Triwulan 1'?[0,1,2]:tri=='Triwulan 2'?[3,4,5]:tri=='Triwulan 3'?[6,7,8]:[9,10,11]; keys=keys.filter(k=>{ let dd=new Date(k.split('|')[1]); return range.includes(dd.getMonth()) && dd.getFullYear()==d.getFullYear(); }); }
+  if(per=='harian'){ keys=[keyAbsensi()]; }
+  let rekap=list.map((s,i)=>{ let h={Hadir:0,Sakit:0,Izin:0,'Tanpa Keterangan':0,Terlambat:0,Langgar:0}; keys.forEach(k=>{ let rec=db.absensi[k] && db.absensi[k][i]; if(rec){ if(h[rec.status]!==undefined) h[rec.status]++; if(rec.terlambat && rec.terlambat!='' && rec.terlambat!='-') h.Terlambat++; if(rec.pelanggaran && rec.pelanggaran!='' && rec.pelanggaran!='-') h.Langgar++; } }); let total=h.Hadir+h.Sakit+h.Izin+h['Tanpa Keterangan']; let persen= total==0?0:Math.round(h.Hadir/total*100); return {s, h, total, persen}; });
+  return {rekap, keys};
+}
+function renderHadir(){
+  document.getElementById('kelasSel').innerHTML=Object.keys(db.kelas).map(k=>`<option ${k==kelasAktif?'selected':''}>${k}</option>`).join('');
+  document.getElementById('capKelas').innerHTML=Object.keys(db.kelas).map(k=>`<option>${k}</option>`).join('');
+  let list=db.kelas[kelasAktif]||[]; let q=document.getElementById('cariSiswa').value.toLowerCase(); let abs=getAbsensiHari(); let kat=getKategori();
+  document.getElementById('tbodyHadir').innerHTML=list.map((s,i)=>{ if(!(s.nama+s.nis).toLowerCase().includes(q)) return ''; let a=abs[i]||{status:'Hadir',jam:'07.00',terlambat:'',pelanggaran:'',pembinaan:''}; return `<tr class="border-b"><td class="p-3 font-bold">${i+1}</td><td class="p-3"><p class="text-xs text-gray-500">${s.nis}</p><p class="font-bold">${s.nama}</p><p class="text-xs">${s.jk}</p></td><td class="p-3"><select onchange="ubahAbsensi(${i},'status',this.value)" class="border-2 rounded-lg px-2 py-1.5 font-bold st-${a.status}"><option ${a.status=='Hadir'?'selected':''}>Hadir</option><option ${a.status=='Sakit'?'selected':''}>Sakit</option><option ${a.status=='Izin'?'selected':''}>Izin</option><option ${a.status=='Tanpa Keterangan'?'selected':''}>Tanpa Keterangan</option></select></td><td class="p-3"><input type="time" value="${a.jam}" onchange="ubahAbsensi(${i},'jam',this.value)" class="border rounded-lg px-1 py-1 w-24"><input placeholder="Menit terlambat / alasan" value="${a.terlambat||''}" oninput="ubahAbsensi(${i},'terlambat',this.value)" class="border rounded-lg px-2 py-1 w-32 mt-1"></td><td class="p-3"><select onchange="ubahAbsensi(${i},'pelanggaran',this.value)" class="border rounded-lg px-2 py-1.5 w-40"><option value="">- Tidak Ada -</option>${kat.map(k=>`<option ${a.pelanggaran==k?'selected':''}>${k}</option>`).join('')}</select></td><td class="p-3"><input placeholder="Pembinaan & Tindak Lanjut - Contoh: Dipanggil BK, Surat Peringatan" value="${a.pembinaan||''}" oninput="ubahAbsensi(${i},'pembinaan',this.value)" class="border rounded-lg px-2 py-1.5 w-56"></td><td class="p-3 font-bold" id="persen-${i}">-</td><td class="p-3 no-print"><button onclick="hapusSiswa(${i})" class="text-red-600 font-bold text-xs">Hapus</button><br><button onclick="editSiswa(${i})" class="text-blue-600 font-bold text-xs">Edit</button></td></tr>`; }).join('');
+  let {rekap}=hitungRekap();
+  document.getElementById('tbodyRekap').innerHTML=rekap.map((r,i)=>{ let status = r.persen>=95?'Sangat Baik':r.persen>=85?'Baik':r.persen>=75?'Perlu Perhatian':'Perlu Pembinaan Intensif'; let warna = r.persen>=85?'text-green-700':r.persen>=75?'text-yellow-700':'text-red-700'; return `<tr class="border-b"><td class="p-2 text-center">${i+1}</td><td class="p-2 font-bold">${r.s.nama}</td><td class="p-2 text-center">${r.h.Hadir}</td><td class="p-2 text-center">${r.h.Sakit}</td><td class="p-2 text-center">${r.h.Izin}</td><td class="p-2 text-center">${r.h['Tanpa Keterangan']}</td><td class="p-2 text-center">${r.h.Terlambat}</td><td class="p-2 text-center">${r.h.Langgar}</td><td class="p-2 text-center font-black">${r.persen}%</td><td class="p-2 text-center font-bold ${warna}">${status}</td></tr>`; }).join('');
+  rekap.forEach((r,i)=>{ let el=document.getElementById('persen-'+i); if(el) el.innerText=r.persen+'%'; });
+  let hariIni=Object.values(abs); let hHari=hariIni.filter(x=>x.status=='Hadir').length; let hSakit=hariIni.filter(x=>x.status=='Sakit').length; let hIzin=hariIni.filter(x=>x.status=='Izin').length; let hTanpa=hariIni.filter(x=>x.status=='Tanpa Keterangan').length; let hLang=hariIni.filter(x=>x.pelanggaran && x.pelanggaran!='').length;
+  document.getElementById('dTotal').innerText=list.length; document.getElementById('dHadir').innerText=hHari; document.getElementById('dSakit').innerText=hSakit; document.getElementById('dIzin').innerText=hIzin; document.getElementById('dTanpa').innerText=hTanpa; document.getElementById('dLanggar').innerText=hLang;
+  document.getElementById('rekapJudul').innerText=document.getElementById('filterPeriode').value;
+  let s=db.setting; document.getElementById('kopNama').innerText=s.nama; document.getElementById('kopAlamat').innerText=`${s.alamat} | NPSN: ${s.npsn} | Telp: ${s.telp}`; document.getElementById('kopSem').innerText=s.semester; document.getElementById('kopTahun').innerText=s.tahun; document.getElementById('kopTri').innerText=s.tri; document.getElementById('kopBK').innerText=s.bk; document.getElementById('kopWali').innerText=s.wali; document.getElementById('kopKep').innerText=s.kep;
+  save();
+}
+function editSiswa(i){ let s=db.kelas[kelasAktif][i]; let baru=prompt('Edit Nama Siswa:', s.nama); if(baru){ s.nama=baru; let nis=prompt('Edit NIS:', s.nis); if(nis) s.nis=nis; renderAll(); } }
+function laporanBermasalah(){ let {rekap}=hitungRekap(); let bermasalah=rekap.filter(r=>r.h['Tanpa Keterangan']>=3 || r.h.Langgar>=3 || r.persen<75); document.getElementById('laporanBermasalahBox').classList.remove('hidden'); document.getElementById('isiBermasalah').innerHTML = bermasalah.length==0 ? 'Tidak ada siswa yang memenuhi kriteria (Tidak Hadir ≥3x atau Persentase <75%). Data bagus!' : bermasalah.map(r=>`• <b>${r.s.nama}</b> - Tanpa Ket: ${r.h['Tanpa Keterangan']}x, Pelanggaran: ${r.h.Langgar}x, % Hadir: ${r.persen}% → <b>Tindak Lanjut: Panggil Orang Tua / Pembinaan BK</b>`).join('<br>'); }
+function cetakLaporan(){ window.print(); }
+function exportExcelHadir(){ let {rekap}=hitungRekap(); let rows=[["LAPORAN KEHADIRAN - "+db.setting.nama],["Kelas:",kelasAktif],["Periode:",document.getElementById('filterPeriode').value],[],["NO","NIS","NAMA","HADIR","SAKIT","IZIN","TANPA KET","TERLAMBAT","PELANGGARAN","% HADIR"]]; rekap.forEach((r,i)=>rows.push([i+1,r.s.nis,r.s.nama,r.h.Hadir,r.h.Sakit,r.h.Izin,r.h['Tanpa Keterangan'],r.h.Terlambat,r.h.Langgar,r.persen+'%'])); let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Rekap"); XLSX.writeFile(wb,`Rekap-Hadir-${kelasAktif}.xlsx`); }
+function exportJSON(){ let blob=new Blob([JSON.stringify(db)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='smart-administration-backup.json'; a.click(); }
+function importJSON(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(ev){ try{ let d=JSON.parse(ev.target.result); if(d.setting) { db=d; kelasAktif=Object.keys(db.kelas)[0]; renderAll(); alert('Data berhasil diimport!'); } else {
+          let wb=XLSX.read(ev.target.result,{type:'array'}); let ws=wb.Sheets[wb.SheetNames[0]]; let data=XLSX.utils.sheet_to_json(ws,{header:1}); for(let i=1;i<data.length;i++){ if(!data[i][1]) continue; if(!db.kelas[kelasAktif]) db.kelas[kelasAktif]=[]; db.kelas[kelasAktif].push({nis:String(data[i][0]), nama:String(data[i][1]), jk:'Laki-laki'}); } renderAll(); alert('Data Excel diimport!'); }
+        }catch(err){ alert('File tidak valid!'); } }; if(f.name.endsWith('.json')) r.readAsText(f); else r.readAsArrayBuffer(f); }
+
+// ===== CAPAIAN =====
+function tambahCapaian(){ let cp=document.getElementById('capCP').value.trim(); let tp=document.getElementById('capTP').value.trim(); if(!cp || !tp) return alert('Isi minimal CP dan TP!'); let c={kelas:document.getElementById('capKelas').value, mapel:document.getElementById('capMapel').value, tri:document.getElementById('capTriwulan').value, cp, tp, materi:document.getElementById('capMateri').value, target:document.getElementById('capTarget').value, realisasi:document.getElementById('capRealisasi').value, sudah:document.getElementById('capSudah').value, belum:document.getElementById('capBelum').value, status:document.getElementById('capStatus').value, kendala:document.getElementById('capKendala').value, tindak:document.getElementById('capTindak').value}; db.capaian.push(c); ['capCP','capTP','capMateri','capTarget','capRealisasi','capSudah','capBelum','capKendala','capTindak'].forEach(id=>document.getElementById(id).value=''); save(); renderCapaian(); }
+function hapusCapaian(i){ if(confirm('Hapus capaian ini?')){ db.capaian.splice(i,1); save(); renderCapaian(); } }
+function editCapaian(i){ let c=db.capaian[i]; let baru=prompt('Edit TP:', c.tp); if(baru){ c.tp=baru; let st=prompt('Edit Status (Tercapai / Sebagian Tercapai / Belum Tercapai):', c.status); if(st) c.status=st; save(); renderCapaian(); } }
+function renderCapaian(){
+  let tri=document.getElementById('capTriwulan').value; let kelas=document.getElementById('capKelas').value; let list=db.capaian.map((c,i)=>({...c, idx:i})).filter(c=>c.tri==tri && (!kelas || c.kelas==kelas));
+  document.getElementById('tbodyCapaian').innerHTML=list.map((c,i)=>`<tr class="border-b"><td class="p-2">${i+1}</td><td class="p-2">${c.cp}</td><td class="p-2 font-bold">${c.tp}</td><td class="p-2">${c.materi}</td><td class="p-2">${c.target}</td><td class="p-2">${c.realisasi}</td><td class="p-2 text-xs">Sudah: ${c.sudah}<br>Belum: ${c.belum}</td><td class="p-2"><span class="px-2 py-1 rounded-full text-xs font-bold cap-${c.status=='Tercapai'?'Tercapai':c.status=='Sebagian Tercapai'?'Sebagian':'Belum'}">${c.status}</span></td><td class="p-2">${c.kendala}</td><td class="p-2">${c.tindak}</td><td class="p-2 no-print"><button onclick="editCapaian(${c.idx})" class="text-blue-600 font-bold text-xs">Edit</button> <button onclick="hapusCapaian(${c.idx})" class="text-red-600 font-bold text-xs">Hapus</button></td></tr>`).join('') || `<tr><td colspan="11" class="p-4 text-center text-gray-400">Belum ada data capaian untuk ${tri} - ${kelas}. Silakan isi form di atas. Grafik 0% karena belum ada data (bukan fiktif).</td></tr>`;
+  let total=list.length; let tercapai=list.filter(c=>c.status=='Tercapai').length; let sebagian=list.filter(c=>c.status=='Sebagian Tercapai').length; let belum=list.filter(c=>c.status=='Belum Tercapai').length; let persen= total==0?0:Math.round(tercapai/total*100);
+  document.getElementById('grafikJudul').innerText=tri; document.getElementById('gTercapai').innerText=`Tercapai: ${tercapai}`; document.getElementById('gSebagian').innerText=`Sebagian: ${sebagian}`; document.getElementById('gBelum').innerText=`Belum: ${belum}`; document.getElementById('gTotal').innerText=`Total TP: ${total} | Rata-rata Tercapai: ${persen}%`; document.getElementById('gPersen').innerText=persen+'%'; document.getElementById('gBarPersen').style.width=persen+'%';
+  let max=Math.max(tercapai,sebagian,belum,1); document.getElementById('grafikBar').innerHTML=`<div class="flex-1 text-center"><div class="bg-green-500 rounded-t-lg mx-auto" style="height:${tercapai/max*100}px; width:60px"></div><p class="text-xs font-bold mt-1">Tercapai<br>${tercapai}</p></div><div class="flex-1 text-center"><div class="bg-yellow-500 rounded-t-lg mx-auto" style="height:${sebagian/max*100}px; width:60px"></div><p class="text-xs font-bold mt-1">Sebagian<br>${sebagian}</p></div><div class="flex-1 text-center"><div class="bg-red-500 rounded-t-lg mx-auto" style="height:${belum/max*100}px; width:60px"></div><p class="text-xs font-bold mt-1">Belum<br>${belum}</p></div>`;
+}
+function exportExcelCapaian(){ let tri=document.getElementById('capTriwulan').value; let list=db.capaian.filter(c=>c.tri==tri); if(list.length==0) return alert('Belum ada data capaian untuk '+tri); let rows=[["REKAP CAPAIAN - "+db.setting.nama],["Triwulan:",tri],[],["NO","KELAS","MAPEL","CP","TP","MATERI","TARGET","REALISASI","SUDAH","BELUM","STATUS","KENDALA","TINDAK LANJUT"]]; list.forEach((c,i)=>rows.push([i+1,c.kelas,c.mapel,c.cp,c.tp,c.materi,c.target,c.realisasi,c.sudah,c.belum,c.status,c.kendala,c.tindak])); let ws=XLSX.utils.aoa_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Capaian"); XLSX.writeFile(wb,`Rekap-Capaian-${tri}.xlsx`); }
+document.getElementById('kelasSel').addEventListener('change', e=>{ kelasAktif=e.target.value; renderAll(); });
+document.getElementById('tglHadir').addEventListener('change', ()=>renderHadir());
+function renderAll(){ renderHadir(); renderCapaian(); }
+setSessionLocked(sessionStorage.getItem(SESSION_FLAG_KEY) === '1');
+renderAll();
+</script>
+</body>
+</html>
